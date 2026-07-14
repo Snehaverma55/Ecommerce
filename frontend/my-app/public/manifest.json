@@ -1,0 +1,9 @@
+{
+  "short_name": "BuyNest",
+  "name": "BuyNest - Ecommerce App",
+  "icons": [],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#ff6600",
+  "background_color": "#ffffff"
+}

@@ -1,0 +1,158 @@
+/* Navbar */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 60px;
+    background: #131921;
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Logo */
+.logo a,
+.navbar-brand a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: white;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.navbar-logo {
+    width: 45px;
+    height: 45px;
+    object-fit: contain;
+}
+
+/* Navigation Links */
+.nav-links,
+.navbar-links {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    gap: 30px;
+}
+
+.nav-links li,
+.navbar-links li {
+    list-style: none;
+}
+
+.nav-links a,
+.navbar-links a {
+    text-decoration: none;
+    color: white;
+    font-size: 17px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.nav-links a:hover,
+.navbar-links a:hover {
+    color: #ff9900;
+}
+
+/* Search Bar */
+.search-box {
+    display: flex;
+    align-items: center;
+}
+
+.search-box input {
+    width: 280px;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 6px 0 0 6px;
+    outline: none;
+    font-size: 15px;
+}
+
+.search-box button {
+    padding: 10px 16px;
+    border: none;
+    background: #ff9900;
+    color: white;
+    cursor: pointer;
+    border-radius: 0 6px 6px 0;
+    transition: 0.3s;
+}
+
+.search-box button:hover {
+    background: #e68a00;
+}
+
+/* Right Section */
+.nav-icons {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.nav-icons a {
+    color: white;
+    font-size: 22px;
+    transition: 0.3s;
+}
+
+.nav-icons a:hover {
+    color: #ff9900;
+}
+
+/* Buttons */
+.login-btn,
+.signup-btn {
+    padding: 8px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.login-btn {
+    border: 2px solid #ff9900;
+    color: #ff9900;
+}
+
+.login-btn:hover {
+    background: #ff9900;
+    color: white;
+}
+
+.signup-btn {
+    background: #ff9900;
+    color: white;
+}
+
+.signup-btn:hover {
+    background: #e68a00;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .navbar {
+        padding: 15px 20px;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .search-box input {
+        width: 200px;
+    }
+
+    .nav-links,
+    .navbar-links {
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .logo a,
+    .navbar-brand a {
+        font-size: 24px;
+    }
+}

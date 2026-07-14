@@ -1,4 +1,4 @@
-const Product = require('../model/Product');
+const Product = require('../model/product');
 const cloudinary = require('../config/cloudinary');
 
 const getProducts = async (req, res) => {
@@ -42,13 +42,13 @@ const createProduct = async (req, res) => {
             price,
             category,
             stock, 
-            imageUrl
+            images: imageUrl ? [imageUrl] : []
         });
         const saveProduct = await product.save();
         res.status(201).json(saveProduct);
     }
     catch(error){
-        res.status(500).json({messgae: 'Server error'});
+        res.status(500).json({message: 'Server error'});
     }
 
 };
@@ -64,11 +64,11 @@ const updateProduct = async (req, res) => {
             return res.status(404).json({ message: "Product not found" });
         }
 
-        let imageUrl = product.imageUrl;
+        let images = product.images;
 
         if (req.file) {
             const result = await cloudinary.uploader.upload(req.file.path);
-            imageUrl = result.secure_url;
+            images = [result.secure_url];
         }
 
         product.name = name || product.name;
@@ -76,7 +76,7 @@ const updateProduct = async (req, res) => {
         product.price = price || product.price;
         product.category = category || product.category;
         product.stock = stock || product.stock;
-        product.imageUrl = imageUrl;
+        product.images = images;
 
         const updatedProduct = await product.save();
 
@@ -112,3 +112,4 @@ const deleteProduct = async (req, res) => {
         });
     }
 };
+module.exports = { getProducts, getProductById, createProduct, updateProduct, deleteProduct };

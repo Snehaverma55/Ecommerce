@@ -4,7 +4,7 @@ const admin = (req, res, next ) => {
 
     }
     else {
-        res.status(403).json({message: 'Access denied, admmin only'});
+        res.status(403).json({message: 'Access denied, admin only'});
     }
 };
 

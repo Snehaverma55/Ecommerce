@@ -1,0 +1,101 @@
+/* Footer */
+.footer {
+    background: #131921;
+    color: #ffffff;
+    padding: 50px 8%;
+    margin-top: 60px;
+}
+
+/* Footer Grid */
+.footer-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 40px;
+}
+
+/* Footer Logo */
+.footer-logo {
+    font-size: 2rem;
+    color: #ff9900;
+    margin-bottom: 15px;
+}
+
+.footer-section p {
+    color: #d1d5db;
+    line-height: 1.7;
+    font-size: 15px;
+}
+
+/* Headings */
+.footer-section h3 {
+    margin-bottom: 18px;
+    color: #ffffff;
+    font-size: 1.2rem;
+}
+
+/* Lists */
+.footer-section ul {
+    list-style: none;
+    padding: 0;
+}
+
+.footer-section ul li {
+    margin-bottom: 12px;
+}
+
+/* Links */
+.footer-section ul li a {
+    text-decoration: none;
+    color: #d1d5db;
+    transition: all 0.3s ease;
+}
+
+.footer-section ul li a:hover {
+    color: #ff9900;
+    padding-left: 6px;
+}
+
+/* Contact */
+.footer-section p {
+    margin-bottom: 10px;
+}
+
+/* Divider */
+.footer hr {
+    border: none;
+    height: 1px;
+    background: rgba(255,255,255,0.15);
+    margin: 35px 0 20px;
+}
+
+/* Bottom */
+.footer-bottom {
+    text-align: center;
+}
+
+.footer-bottom p {
+    color: #9ca3af;
+    font-size: 14px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+
+    .footer {
+        padding: 40px 20px;
+    }
+
+    .footer-container {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: 30px;
+    }
+
+    .footer-section ul li a:hover {
+        padding-left: 0;
+    }
+
+    .footer-logo {
+        font-size: 1.8rem;
+    }
+}
