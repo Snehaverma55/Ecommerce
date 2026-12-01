@@ -6,6 +6,7 @@ import "../styles/ProductCard.css";
 
 const ProductCard = ({ product }) => {
   const dispatch = useDispatch();
+  const isPreviewProduct = product._id.startsWith("demo-");
   const image =
     product.images && product.images.length > 0
       ? product.images[0]
@@ -20,7 +21,7 @@ const ProductCard = ({ product }) => {
     <div className="product-card">
       <Link to={`/product/${product._id}`} className="product-link">
         <div className="product-image">
-          <img src={image} alt={product.name} />
+          <img src={image} alt={product.name} loading="lazy" />
         </div>
 
         <div className="product-info">
@@ -46,10 +47,10 @@ const ProductCard = ({ product }) => {
 
       <button
         className="add-to-cart-btn"
-        disabled={product.stock === 0}
+        disabled={product.stock === 0 || isPreviewProduct}
         onClick={handleAddToCart}
       >
-        Add to Cart
+        {isPreviewProduct ? "Preview Only" : "Add to Cart"}
       </button>
     </div>
   );

@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { AuthContext } from "../context/AuthContext";
@@ -8,10 +8,16 @@ const Navbar = () => {
   const navigate = useNavigate();
   const { user, isAuthenticated, logout } = useContext(AuthContext);
   const cartItems = useSelector((state) => state.cart.cartItems);
+  const [search, setSearch] = useState("");
 
   const handleLogout = () => {
     logout();
     navigate("/");
+  };
+
+  const handleSearch = (event) => {
+    event.preventDefault();
+    navigate(`/shop${search.trim() ? `?search=${encodeURIComponent(search.trim())}` : ""}`);
   };
 
   return (
@@ -29,10 +35,15 @@ const Navbar = () => {
       </div>
 
       {/* Search */}
-      <div className="search-box">
-        <input type="text" placeholder="Search products..." />
-        <button>Search</button>
-      </div>
+      <form className="search-box" onSubmit={handleSearch}>
+        <input
+          type="text"
+          placeholder="Search products..."
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+        <button type="submit">Search</button>
+      </form>
 
       {/* Navigation */}
       <ul className="navbar-links">

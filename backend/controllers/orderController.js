@@ -1,4 +1,5 @@
 const Order = require("../model/order");
+const Product = require("../model/product");
 const sendEmail = require("../utils/sendEmail");
 
 // Create Order
@@ -13,6 +14,16 @@ const createOrder = async (req, res) => {
             });
         }
 
+        for (const item of items) {
+            const product = await Product.findById(item.productId);
+            if (!product) {
+                return res.status(404).json({ success: false, message: "One or more products no longer exist" });
+            }
+            if (product.stock < item.qty) {
+                return res.status(400).json({ success: false, message: `Insufficient stock for ${product.name}` });
+            }
+        }
+
         const order = await Order.create({
             user: req.user._id,
             items,
@@ -20,6 +31,10 @@ const createOrder = async (req, res) => {
             address,
             paymentId,
         });
+
+        for (const item of items) {
+            await Product.findByIdAndUpdate(item.productId, { $inc: { stock: -item.qty } });
+        }
 
         const emailMessage = `
 Hello ${req.user.name},
@@ -115,6 +130,9 @@ const getOrderById = async (req, res) => {
                 success: false,
                 message: "Order not found",
             });
+        }
+        if (req.user.role !== "admin" && order.user._id.toString() !== req.user._id.toString()) {
+            return res.status(403).json({ success: false, message: "Access denied" });
         }
 
         res.status(200).json({

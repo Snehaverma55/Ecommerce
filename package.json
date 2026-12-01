@@ -4,11 +4,11 @@
   "description": "��#\u0000 \u0000E\u0000c\u0000o\u0000m\u0000m\u0000e\u0000r\u0000c\u0000e\u0000\r\u0000 \u0000",
   "main": "index.js",
   "scripts": {
-    "install": "cd backend && npm install && cd ../frontend && npm install",
+    "install": "cd backend && npm install && cd ../frontend/my-app && npm install",
     "dev:server": "cd backend && npm run dev",
-    "dev:client": "cd frontend && npm start",
+    "dev:client": "cd frontend/my-app && npm start",
     "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
-    "build" : "cd frontend &&npm run build"
+    "build": "cd frontend/my-app && npm run build"
   },
   "repository": {
     "type": "git",

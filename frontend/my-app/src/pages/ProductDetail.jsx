@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { addToCart } from "../redux/cartSlice";
+import api from "../api/axios";
+import demoProducts from "../data/demoProducts";
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -11,12 +13,22 @@ const ProductDetail = () => {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
+  const isPreviewProduct = product?._id.startsWith("demo-");
 
   useEffect(() => {
+    const previewProduct =
+      process.env.NODE_ENV === "development"
+        ? demoProducts.find((item) => item._id === id)
+        : null;
+    if (previewProduct) {
+      setProduct(previewProduct);
+      setLoading(false);
+      return;
+    }
+
     const fetchProduct = async () => {
       try {
-        const response = await fetch(`/api/products/${id}`);
-        const data = await response.json();
+        const { data } = await api.get(`/products/${id}`);
 
         setProduct(data.product || data);
       } catch (error) {
@@ -39,6 +51,7 @@ const ProductDetail = () => {
       <style>{`
         .product-detail{
           max-width:1200px;
+          width:100%;
           margin:50px auto;
           padding:20px;
         }
@@ -55,7 +68,7 @@ const ProductDetail = () => {
 
         .product-image{
           flex:1;
-          min-width:320px;
+          min-width:0;
         }
 
         .product-image img{
@@ -65,7 +78,7 @@ const ProductDetail = () => {
 
         .product-info{
           flex:1;
-          min-width:320px;
+          min-width:0;
         }
 
         .product-info h1{
@@ -161,8 +174,13 @@ const ProductDetail = () => {
         }
 
         @media(max-width:768px){
+          .product-detail{
+            margin:24px auto;
+          }
+
           .product-container{
             flex-direction:column;
+            gap:24px;
           }
 
           .buttons{
@@ -172,6 +190,16 @@ const ProductDetail = () => {
           .cart-btn,
           .buy-btn{
             width:100%;
+          }
+        }
+
+        @media(max-width:480px){
+          .product-detail{
+            padding:12px;
+          }
+
+          .product-container{
+            padding:18px;
           }
         }
       `}</style>
@@ -218,6 +246,12 @@ const ProductDetail = () => {
               )}
             </div>
 
+            {isPreviewProduct && (
+              <p style={{ marginBottom: "18px", color: "#79522a" }}>
+                Sample product preview. Live purchasing is unavailable until the store is connected.
+              </p>
+            )}
+
             <div className="quantity">
 
               <button
@@ -246,19 +280,19 @@ const ProductDetail = () => {
 
               <button
                 className="cart-btn"
-                disabled={product.stock === 0}
+                disabled={product.stock === 0 || isPreviewProduct}
                 onClick={() => {
                   for (let i = 0; i < quantity; i++) {
                     dispatch(addToCart(product));
                   }
                 }}
               >
-                Add To Cart
+                {isPreviewProduct ? "Preview Only" : "Add To Cart"}
               </button>
 
               <button
                 className="buy-btn"
-                disabled={product.stock === 0}
+                disabled={product.stock === 0 || isPreviewProduct}
                 onClick={() => {
                   for (let i = 0; i < quantity; i++) {
                     dispatch(addToCart(product));
@@ -266,7 +300,7 @@ const ProductDetail = () => {
                   navigate("/cart");
                 }}
               >
-                Buy Now
+                {isPreviewProduct ? "Preview Only" : "Buy Now"}
               </button>
 
             </div>

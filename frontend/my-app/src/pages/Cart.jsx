@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import {
@@ -9,12 +9,19 @@ import {
 } from "../redux/cartSlice";
 import { AuthContext } from "../context/AuthContext";
 import api from "../api/axios";
+import "../styles/Cart.css";
 
 const Cart = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { isAuthenticated } = useContext(AuthContext);
   const cartItems = useSelector((state) => state.cart.cartItems);
+  const [address, setAddress] = useState({
+    fullName: "",
+    street: "",
+    city: "",
+    country: "India",
+  });
 
   const total = cartItems.reduce(
     (sum, item) => sum + item.price * item.quantity,
@@ -26,6 +33,10 @@ const Cart = () => {
       navigate("/login");
       return;
     }
+    if (!address.fullName.trim() || !address.street.trim() || !address.city.trim()) {
+      alert("Please enter your full name, street and city.");
+      return;
+    }
 
     try {
       await api.post("/orders", {
@@ -35,12 +46,7 @@ const Cart = () => {
           price: item.price,
         })),
         totalAmount: total,
-        address: {
-          fullName: "Add your details at checkout",
-          street: "N/A",
-          city: "N/A",
-          country: "India",
-        },
+        address,
       });
       dispatch(clearCart());
       alert("Order placed successfully!");
@@ -62,50 +68,38 @@ const Cart = () => {
   }
 
   return (
-    <div style={{ maxWidth: "900px", margin: "0 auto", padding: "40px 20px" }}>
+    <div className="cart-page">
       <h1 style={{ marginBottom: "25px" }}>Your Cart</h1>
 
       {cartItems.map((item) => (
         <div
           key={item._id}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "20px",
-            padding: "15px 0",
-            borderBottom: "1px solid #eee",
-          }}
+          className="cart-item"
         >
           <img
+            className="cart-item-image"
             src={item.images?.[0] || "https://via.placeholder.com/80"}
             alt={item.name}
-            style={{ width: "80px", height: "80px", objectFit: "cover", borderRadius: "8px" }}
           />
 
-          <div style={{ flex: 1 }}>
+          <div className="cart-item-details">
             <h3>{item.name}</h3>
             <p>₹{item.price}</p>
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <div className="cart-item-quantity">
             <button onClick={() => dispatch(decreaseQuantity(item._id))}>-</button>
             <span>{item.quantity}</span>
             <button onClick={() => dispatch(increaseQuantity(item._id))}>+</button>
           </div>
 
-          <p style={{ width: "90px", textAlign: "right", fontWeight: 600 }}>
+          <p className="cart-item-subtotal">
             ₹{item.price * item.quantity}
           </p>
 
           <button
+            className="cart-item-remove"
             onClick={() => dispatch(removeFromCart(item._id))}
-            style={{
-              background: "none",
-              border: "none",
-              color: "red",
-              cursor: "pointer",
-              fontWeight: 600,
-            }}
           >
             Remove
           </button>
@@ -123,6 +117,28 @@ const Cart = () => {
       >
         <span>Total</span>
         <span>₹{total}</span>
+      </div>
+
+      <div style={{ display: "grid", gap: "12px", marginTop: "25px" }}>
+        <h2>Delivery Address</h2>
+        {[
+          ["fullName", "Full name"],
+          ["street", "Street address"],
+          ["city", "City"],
+          ["country", "Country"],
+        ].map(([field, label]) => (
+          <input
+            key={field}
+            name={field}
+            value={address[field]}
+            onChange={(event) =>
+              setAddress((current) => ({ ...current, [field]: event.target.value }))
+            }
+            placeholder={label}
+            required
+            style={{ padding: "12px", border: "1px solid #ccc", borderRadius: "6px" }}
+          />
+        ))}
       </div>
 
       <button

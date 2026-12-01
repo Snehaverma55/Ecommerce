@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import api from "../api/axios";
 
 const Contact = () => {
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
@@ -8,12 +9,14 @@ const Contact = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // NOTE: there's no backend endpoint for contact messages yet.
-    // Wire this up to a real /api/contact route if you want it emailed/stored.
-    console.log("Contact form submitted:", formData);
-    setSent(true);
+    try {
+      await api.post("/contact", formData);
+      setSent(true);
+    } catch (error) {
+      alert(error.response?.data?.message || "Could not send your message. Please try again.");
+    }
   };
 
   return (

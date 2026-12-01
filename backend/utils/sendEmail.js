@@ -1,5 +1,9 @@
 const nodeMailer = require('nodemailer');
 const sendEmail = async(to, subject, text) => {
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+        console.warn('Email service is not configured; skipping email.');
+        return;
+    }
     try{
         const transporter = nodeMailer.createTransport({
             service: 'Gmail',

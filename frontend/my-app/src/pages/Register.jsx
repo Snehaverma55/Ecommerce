@@ -17,15 +17,27 @@ const Register = () => {
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
+    setError("");
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value,
+      [e.target.name]:
+        e.target.name === "email" ? e.target.value.trimStart() : e.target.value,
     });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+
+    if (formData.name.trim().length < 2) {
+      setError("Please enter a name with at least 2 characters.");
+      return;
+    }
+
+    if (formData.password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      return;
+    }
 
     if (formData.password !== formData.confirmPassword) {
       setError("Passwords do not match");
@@ -35,17 +47,27 @@ const Register = () => {
     setLoading(true);
     try {
       const { data } = await api.post("/auth/register", {
-        name: formData.name,
-        email: formData.email,
+        name: formData.name.trim(),
+        email: formData.email.trim().toLowerCase(),
         password: formData.password,
       });
+      if (!data.token || !data._id) {
+        throw new Error("The server returned an invalid registration response.");
+      }
       const { token, ...user } = data;
       login(user, token);
       navigate("/");
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Registration failed. Please try again."
-      );
+      const serverMessage = err.response?.data?.message;
+      if (
+        err.code === "ERR_NETWORK" ||
+        (!err.response && err.isAxiosError) ||
+        (err.response?.status >= 500 && !serverMessage)
+      ) {
+        setError("The registration server is unavailable. Check that the backend and MongoDB are running, then try again.");
+      } else {
+        setError(serverMessage || err.message || "Registration failed. Please try again.");
+      }
     } finally {
       setLoading(false);
     }
@@ -54,14 +76,6 @@ const Register = () => {
   return (
     <>
       <style>{`
-        *{
-          box-sizing:border-box;
-        }
-
-        body{
-          background:#f4f6f9;
-        }
-
         .register-container{
           display:flex;
           justify-content:center;
@@ -89,13 +103,13 @@ const Register = () => {
           margin-bottom:18px;
         }
 
-        label{
+        .register-card label{
           display:block;
           margin-bottom:8px;
           font-weight:600;
         }
 
-        input{
+        .register-card input{
           width:100%;
           padding:12px;
           border:1px solid #ccc;
@@ -103,12 +117,12 @@ const Register = () => {
           font-size:16px;
         }
 
-        input:focus{
+        .register-card input:focus{
           outline:none;
           border-color:#ff6600;
         }
 
-        button{
+        .register-card button{
           width:100%;
           padding:12px;
           border:none;
@@ -120,8 +134,13 @@ const Register = () => {
           transition:.3s;
         }
 
-        button:hover{
+        .register-card button:hover:not(:disabled){
           background:#e65c00;
+        }
+
+        .register-card button:disabled{
+          cursor:wait;
+          opacity:.7;
         }
 
         .bottom-text{
@@ -141,7 +160,7 @@ const Register = () => {
           <h2>Create Account</h2>
 
           {error && (
-            <p style={{ color: "red", marginBottom: "15px", textAlign: "center" }}>
+          <p role="alert" style={{ color: "red", marginBottom: "15px", textAlign: "center" }}>
               {error}
             </p>
           )}
@@ -152,9 +171,12 @@ const Register = () => {
             <input
               type="text"
               name="name"
+              autoComplete="name"
               placeholder="Enter Name"
               value={formData.name}
               onChange={handleChange}
+              minLength={2}
+              maxLength={60}
               required
             />
           </div>
@@ -165,6 +187,7 @@ const Register = () => {
             <input
               type="email"
               name="email"
+              autoComplete="email"
               placeholder="Enter Email"
               value={formData.email}
               onChange={handleChange}
@@ -178,9 +201,12 @@ const Register = () => {
             <input
               type="password"
               name="password"
+              autoComplete="new-password"
               placeholder="Enter Password"
               value={formData.password}
               onChange={handleChange}
+              minLength={6}
+              maxLength={128}
               required
             />
           </div>
@@ -191,9 +217,12 @@ const Register = () => {
             <input
               type="password"
               name="confirmPassword"
+              autoComplete="new-password"
               placeholder="Confirm Password"
               value={formData.confirmPassword}
               onChange={handleChange}
+              minLength={6}
+              maxLength={128}
               required
             />
           </div>

@@ -31,6 +31,9 @@ const getProductById = async (req, res) => {
 const createProduct = async (req, res) => {
     try{
     const { name, description, price, category, stock } = req.body;
+        if (!name || !description || price == null || !category || stock == null) {
+            return res.status(400).json({ message: "Name, description, price, category and stock are required" });
+        }
     let imageUrl = '';
         if(req.file){
             const result = await cloudinary.uploader.upload(req.file.path);
