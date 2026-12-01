@@ -16,10 +16,7 @@ const ProductDetail = () => {
   const isPreviewProduct = product?._id.startsWith("demo-");
 
   useEffect(() => {
-    const previewProduct =
-      process.env.NODE_ENV === "development"
-        ? demoProducts.find((item) => item._id === id)
-        : null;
+    const previewProduct = demoProducts.find((item) => item._id === id);
     if (previewProduct) {
       setProduct(previewProduct);
       setLoading(false);

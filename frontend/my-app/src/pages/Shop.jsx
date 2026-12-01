@@ -40,7 +40,6 @@ const interleaveByCategory = (items) => {
 const Shop = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [usingDemoProducts, setUsingDemoProducts] = useState(false);
   const [searchParams] = useSearchParams();
   const [category, setCategory] = useState(searchParams.get("category") || "All");
@@ -59,19 +58,15 @@ const Shop = () => {
           : Array.isArray(data?.products)
             ? data.products
             : [];
-        if (process.env.NODE_ENV === "development" && loadedProducts.length === 0) {
+        if (loadedProducts.length === 0) {
           setProducts(demoProducts);
           setUsingDemoProducts(true);
         } else {
           setProducts(loadedProducts);
         }
       } catch {
-        if (process.env.NODE_ENV === "development") {
-          setProducts(demoProducts);
-          setUsingDemoProducts(true);
-        } else {
-          setError("Could not load products. Please try again later.");
-        }
+        setProducts(demoProducts);
+        setUsingDemoProducts(true);
       } finally {
         setLoading(false);
       }
@@ -106,7 +101,7 @@ const Shop = () => {
           <h1>Shop all products</h1>
           <p>Browse a little, discover a lot.</p>
         </div>
-        {!loading && !error && (
+        {!loading && (
           <div className="shop-product-count">
             <strong>{visibleProducts.length}</strong>
             <span>{visibleProducts.length === 1 ? "product" : "products"}</span>
@@ -116,7 +111,7 @@ const Shop = () => {
 
       {usingDemoProducts && (
         <p className="shop-preview-note">
-          Preview catalog — these sample products are not live inventory.
+          Showing the sample catalog because live products are unavailable. Sample items cannot be purchased.
         </p>
       )}
 
@@ -137,9 +132,8 @@ const Shop = () => {
       )}
 
       {loading && <p className="shop-status">Loading products...</p>}
-      {error && <p className="shop-status shop-error" role="alert">{error}</p>}
 
-      {!loading && !error && (
+      {!loading && (
         <div className="shop-product-grid">
           {visibleProducts.length > 0 ? (
             visibleProducts.map((product) => (
